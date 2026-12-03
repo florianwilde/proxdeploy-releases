@@ -1,1 +1,48 @@
-# proxdeploy-releases
+# ProxDeploy – Releases
+
+ProxDeploy rollt VMs und LXC-Container auf Proxmox VE aus – per Web-GUI oder CLI. Dieses Repository
+enthält nur die **Releases**; der Quellcode wird an anderer Stelle entwickelt.
+
+Jedes Release trägt dieselben Dateien wie auf
+[git.wilde-server.de](https://git.wilde-server.de/florian.wilde/proxdeploy/releases):
+
+| Datei | Wofür |
+|---|---|
+| `install-lxc.sh`, `im-container.sh` | Installer für einen LXC auf dem Proxmox-Host |
+| `proxdeploy-X.Y.Z.tar.gz` | Laufzeit-Paket (Web-GUI und Worker) |
+| `proxdeploy-X.Y.Z-<os>-<arch>` | CLI für Linux, macOS und Windows (amd64/arm64) |
+| `SHA256SUMS`, `SHA256SUMS.minisig` | Prüfsummen und ihre minisign-Signatur |
+
+## Installation (LXC auf dem Proxmox-Host, amd64)
+
+Als root auf dem Proxmox-Host; die neueste Version steht unter
+[Releases](https://github.com/florianwilde/proxdeploy-releases/releases/latest).
+
+```bash
+v=1.2.0; basis=https://github.com/florianwilde/proxdeploy-releases/releases/download/v$v
+cd "$(mktemp -d)"
+for f in install-lxc.sh im-container.sh proxdeploy-$v.tar.gz SHA256SUMS; do curl -fsSLO "$basis/$f"; done
+sha256sum -c --ignore-missing SHA256SUMS && chmod +x install-lxc.sh
+./install-lxc.sh --paket proxdeploy-$v.tar.gz --url https://proxdeploy.example
+```
+
+## Aktualisieren
+
+- **Ab 1.2:** in der Web-GUI unter **Aktualisierung** – Quelle „Gitea“, ab der nächsten Version auch
+  „GitHub“ (dieses Repository). Eingespielt
+  wird nur ein Release, dessen `SHA256SUMS` mit dem Schlüssel aus dem installierten Paket signiert ist.
+- **Von Hand** (auch von älteren Versionen): wie oben laden, dann
+  `./install-lxc.sh --aktualisieren <ctid> --paket proxdeploy-$v.tar.gz`.
+
+## Signatur prüfen
+
+```bash
+minisign -Vm SHA256SUMS -P RWRgrVbLChnGi5gtZfz2K051bIFKUs5Pbi35ngx0NaKgZzyEw9AGC7uL
+```
+
+Öffentlicher Schlüssel (Kennung `8BC6190ACB56AD60`):
+
+```
+untrusted comment: minisign public key 8BC6190ACB56AD60
+RWRgrVbLChnGi5gtZfz2K051bIFKUs5Pbi35ngx0NaKgZzyEw9AGC7uL
+```
