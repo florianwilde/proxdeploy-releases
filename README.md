@@ -8,6 +8,7 @@ Jedes Release trägt dieselben Dateien wie auf
 
 | Datei | Wofür |
 |---|---|
+| `installieren.sh` | Einzeiler: lädt, prüft und startet den Installer (ab 1.3.0) |
 | `install-lxc.sh`, `im-container.sh` | Installer für einen LXC auf dem Proxmox-Host |
 | `proxdeploy-X.Y.Z.tar.gz` | Laufzeit-Paket (Web-GUI und Worker) |
 | `proxdeploy-X.Y.Z-<os>-<arch>` | CLI für Linux, macOS und Windows (amd64/arm64) |
@@ -15,11 +16,20 @@ Jedes Release trägt dieselben Dateien wie auf
 
 ## Installation (LXC auf dem Proxmox-Host, amd64)
 
-Als root auf dem Proxmox-Host; die neueste Version steht unter
-[Releases](https://github.com/florianwilde/proxdeploy-releases/releases/latest).
+Als root auf dem Proxmox-Host – ein Befehl (ab 1.3.0):
 
 ```bash
-v=1.2.0; basis=https://github.com/florianwilde/proxdeploy-releases/releases/download/v$v
+bash -c "$(curl -fsSL https://github.com/florianwilde/proxdeploy-releases/releases/latest/download/installieren.sh)"
+```
+
+Das Skript lädt das neueste Release, prüft die Prüfsummen (mit installiertem `minisign` auch die
+Signatur) und fragt kurz nach Container-ID, Storage, Bridge, VLAN und Adresse. Ohne Fragen:
+`… -- --ja`, oder Optionen mitgeben wie `… -- --storage ssd --vlan 5`.
+
+Schritt für Schritt zum Nachprüfen:
+
+```bash
+v=1.3.0; basis=https://github.com/florianwilde/proxdeploy-releases/releases/download/v$v
 cd "$(mktemp -d)"
 for f in install-lxc.sh im-container.sh proxdeploy-$v.tar.gz SHA256SUMS; do curl -fsSLO "$basis/$f"; done
 sha256sum -c --ignore-missing SHA256SUMS && chmod +x install-lxc.sh
@@ -28,11 +38,11 @@ sha256sum -c --ignore-missing SHA256SUMS && chmod +x install-lxc.sh
 
 ## Aktualisieren
 
-- **Ab 1.2:** in der Web-GUI unter **Aktualisierung** – Quelle „Gitea“, ab der nächsten Version auch
-  „GitHub“ (dieses Repository). Eingespielt
-  wird nur ein Release, dessen `SHA256SUMS` mit dem Schlüssel aus dem installierten Paket signiert ist.
-- **Von Hand** (auch von älteren Versionen): wie oben laden, dann
-  `./install-lxc.sh --aktualisieren <ctid> --paket proxdeploy-$v.tar.gz`.
+- **In der Web-GUI** unter **Aktualisierung** (ab 1.2) – Quelle „Gitea“ oder, ab 1.2.1, „GitHub“
+  (dieses Repository). Eingespielt wird nur ein Release, dessen `SHA256SUMS` mit dem Schlüssel aus
+  dem installierten Paket signiert ist.
+- **Per Einzeiler:** wie oben, mit `… -- --aktualisieren <ctid>`.
+- **Von Hand:** wie oben laden, dann `./install-lxc.sh --aktualisieren <ctid> --paket proxdeploy-$v.tar.gz`.
 
 ## Signatur prüfen
 
